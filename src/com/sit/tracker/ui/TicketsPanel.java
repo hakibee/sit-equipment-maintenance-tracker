@@ -49,7 +49,7 @@ public class TicketsPanel extends JPanel implements Refreshable {
     private final Session session;
 
     private final DefaultTableModel model = new DefaultTableModel(
-            new Object[] {"ID", "Asset", "Urgency", "Title", "Status", "SLA",
+            new Object[] {"ID", "Asset", "Urgency", "Title", "Status", "SLA", "Notes",
                     "Assigned to", "Reported by", "Created"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
@@ -103,7 +103,7 @@ public class TicketsPanel extends JPanel implements Refreshable {
         add(toolbar, BorderLayout.NORTH);
 
         Theme.styleTable(table);
-        Theme.columnWidths(table, 80, 85, 95, 180, 115, 105, 130, 120, 140);
+        Theme.columnWidths(table, 80, 85, 95, 180, 115, 105, 70, 130, 120, 140);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         Theme.setRenderer(table, Theme.pillRenderer());
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -139,12 +139,18 @@ public class TicketsPanel extends JPanel implements Refreshable {
         for (Ticket t : visible) {
             model.addRow(new Object[] {
                     t.getId(), t.getAssetId(), t.getUrgency().getLabel(), t.getTitle(),
-                    t.getStatus().getLabel(), slaLine(t), displayName(t.getAssignedToId()),
+                    t.getStatus().getLabel(), slaLine(t), noteCount(t),
+                    displayName(t.getAssignedToId()),
                     displayName(t.getReportedById()), t.getCreatedAt().format(TS)});
         }
     }
 
     /** Response-time SLA line (pill renderer paints overdue values red). */
+    /** Number of working-history entries that are user notes. */
+    private int noteCount(Ticket t) {
+        return (int) t.getHistory().stream().filter(h -> h.contains("Note (")).count();
+    }
+
     private String slaLine(Ticket t) {
         if (t.getStatus() == TicketStatus.RESOLVED) {
             return "Resolved";
@@ -286,7 +292,8 @@ public class TicketsPanel extends JPanel implements Refreshable {
                     ? "not assigned" : displayName(ticket.getAssignedToId()));
             addFact(facts, 4, "Resolved", ticket.getResolvedAt() == null
                     ? "—" : ticket.getResolvedAt().format(TS));
-            addFact(facts, 5, "Description", ticket.getDescription());
+            addFact(facts, 5, "Response due", responseDueLine());
+            addFact(facts, 6, "Description", ticket.getDescription());
             left.add(facts, BorderLayout.CENTER);
 
             historyArea.setEditable(false);
@@ -345,6 +352,19 @@ public class TicketsPanel extends JPanel implements Refreshable {
                 case IN_REPAIR -> badgeColors(Theme.PURPLE, Theme.PURPLE_BG);
                 case RESOLVED -> badgeColors(Theme.SUCCESS, Theme.SUCCESS_BG);
             }
+        }
+
+        private String responseDueLine() {
+            if (ticket.getStatus() == TicketStatus.RESOLVED) {
+                return "resolved" + (ticket.getResolvedAt() == null
+                        ? "" : " " + ticket.getResolvedAt().format(TS));
+            }
+            java.time.LocalDateTime due = ticket.getCreatedAt().plusHours(
+                    ticket.getUrgency().getTargetResponseHours());
+            long mins = java.time.Duration.between(
+                    java.time.LocalDateTime.now(), due).toMinutes();
+            return mins < 0 ? "overdue by " + (-mins / 60) + " h"
+                    : "in " + (mins / 60) + " h";
         }
 
         private void badgeColors(Color fg, Color bg) {
