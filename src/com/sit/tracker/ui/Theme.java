@@ -110,7 +110,7 @@ public final class Theme {
             // fall back to whatever is available; screens still work
         }
         UIManager.put("nimbusBase", ACCENT);
-        UIManager.put("nimbusBlueGrey", new Color(0xD9DEE9));
+        UIManager.put("nimbusBlueGrey", new Color(0xD8E6E1));
         UIManager.put("nimbusSelectionBackground", ACCENT);
         UIManager.put("nimbusFocus", ACCENT);
         UIManager.put("control", BG);
@@ -269,7 +269,7 @@ public final class Theme {
 
     // ---------------------------------------------------------------- tables
 
-    private static final Color ZEBRA = new Color(0xF8FAFC);
+    private static final Color ZEBRA = new Color(0xF4FAF8);
 
     /** Pill style per status/urgency label, shared by tables and lists. */
     private static final Map<String, Color[]> PILL_STYLES = new HashMap<>();
@@ -340,10 +340,10 @@ public final class Theme {
         table.setRowHeight(30);
         table.setShowGrid(false);
         table.setFillsViewportHeight(true);
-        table.setSelectionBackground(new Color(0xDDE1FA));
+        table.setSelectionBackground(new Color(0xCFEFE3));
         table.setSelectionForeground(TEXT_DARK);
         table.setBackground(CARD);
-        table.getTableHeader().setBackground(new Color(0xEDF0F6));
+        table.getTableHeader().setBackground(new Color(0xE6F1ED));
         table.getTableHeader().setForeground(TEXT_MUTED);
         table.getTableHeader().setFont(SMALL);
         table.getTableHeader().setReorderingAllowed(false);
