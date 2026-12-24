@@ -12,6 +12,8 @@ import com.sit.tracker.service.ReportService;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
+import javax.swing.Box;
+import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import java.awt.BorderLayout;
@@ -36,19 +38,41 @@ public class DashboardPanel extends JPanel implements Refreshable {
 
     private final AppContext ctx;
     private final Session session;
+    private final java.util.function.IntConsumer go;
 
     private final JPanel stats = new JPanel(new GridLayout(1, 0, 12, 12));
     private final JPanel leftCard = Theme.card();
     private final JPanel rightCard = Theme.card();
 
-    public DashboardPanel(AppContext ctx, Session session) {
+    public DashboardPanel(AppContext ctx, Session session, java.util.function.IntConsumer go) {
         this.ctx = ctx;
         this.session = session;
+        this.go = go;
         setLayout(new BorderLayout(0, 14));
         setBackground(Theme.BG);
         setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
 
-        add(Theme.header("Dashboard", welcomeLine()), BorderLayout.NORTH);
+        JPanel north = new JPanel();
+        north.setLayout(new javax.swing.BoxLayout(north, javax.swing.BoxLayout.Y_AXIS));
+        north.setOpaque(false);
+        north.add(Theme.header("Dashboard", welcomeLine()));
+
+        JPanel quick = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        quick.setOpaque(false);
+        if (AccessControl.can(session, Permission.REPORT_FAULT)) {
+            JButton report = Theme.primaryButton("Report fault");
+            report.addActionListener(e -> go.accept(2));
+            quick.add(report);
+        }
+        if (AccessControl.can(session, Permission.VIEW_ASSETS)) {
+            JButton browse = Theme.subtleButton("Browse assets");
+            browse.addActionListener(e -> go.accept(1));
+            quick.add(browse);
+        }
+        north.add(Box.createVerticalStrut(12));
+        north.add(quick);
+        north.add(Box.createVerticalStrut(4));
+        add(north, BorderLayout.NORTH);
 
         // stat row takes its preferred height; the two list cards fill the rest
         stats.setOpaque(false);

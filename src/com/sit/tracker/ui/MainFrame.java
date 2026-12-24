@@ -166,7 +166,7 @@ public class MainFrame extends JFrame {
     // ---------------------------------------------------------------- sections
 
     private void buildSections() {
-        register("Dashboard", new DashboardPanel(ctx, session), null);
+        register("Dashboard", new DashboardPanel(ctx, session, this::showSection), null);
         register("Assets", new AssetsPanel(ctx, session), Permission.VIEW_ASSETS);
         register("Fault Tickets", new TicketsPanel(ctx, session), Permission.REPORT_FAULT);
         register("Maintenance", new MaintenancePanel(ctx, session), Permission.VIEW_MAINTENANCE_SCHEDULE);
@@ -201,6 +201,21 @@ public class MainFrame extends JFrame {
         b.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         b.setAlignmentX(Component.LEFT_ALIGNMENT);
         b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        b.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                if (b.getBackground() != Theme.SIDEBAR_ACTIVE) {
+                    b.setBackground(Theme.SIDEBAR_HOVER);
+                }
+            }
+
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                if (b.getBackground() != Theme.SIDEBAR_ACTIVE) {
+                    b.setBackground(Theme.SIDEBAR);
+                }
+            }
+        });
         return b;
     }
 
