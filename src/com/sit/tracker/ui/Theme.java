@@ -43,8 +43,8 @@ public final class Theme {
     public static final Color TEXT_ON_DARK = new Color(0xE7EAF3);
     public static final Color TEXT_ON_DARK_MUTED = new Color(0x9AA5BF);
 
-    public static final Color SUCCESS = new Color(0x15803D);
-    public static final Color SUCCESS_BG = new Color(0xDCfce7);
+    public static final Color SUCCESS = new Color(0x0E8A6D);
+    public static final Color SUCCESS_BG = new Color(0xD9F5EC);
     public static final Color WARN = new Color(0xB45309);
     public static final Color WARN_BG = new Color(0xFEF3C7);
     public static final Color DANGER = new Color(0xB91C1C);
