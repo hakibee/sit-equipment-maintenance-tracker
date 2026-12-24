@@ -51,7 +51,7 @@ public class LoginDialog extends JDialog {
         brand.setLayout(new GridBagLayout());
         JLabel logo = new JLabel("SIT");
         logo.setFont(Theme.STAT);
-        logo.setForeground(Color.WHITE);
+        logo.setForeground(Theme.ON_ACCENT);
         logo.setOpaque(true);
         logo.setBackground(Theme.ACCENT);
         logo.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
@@ -147,7 +147,7 @@ public class LoginDialog extends JDialog {
 
         // ---- demo accounts
         JPanel demo = new JPanel(new GridBagLayout());
-        demo.setBackground(new Color(0xF0F3FA));
+        demo.setBackground(new Color(0xE9F7F3));
         demo.setBorder(BorderFactory.createEmptyBorder(10, 34, 12, 34));
         GridBagConstraints d = new GridBagConstraints();
         d.gridx = 0;
