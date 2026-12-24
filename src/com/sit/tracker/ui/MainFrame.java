@@ -48,7 +48,7 @@ public class MainFrame extends JFrame {
         this.session = session;
         this.onLogout = onLogout;
 
-        setTitle(title());
+        applyTitle(null);
         setIconImages(IconFactory.appIcons());
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
@@ -71,8 +71,10 @@ public class MainFrame extends JFrame {
         showSection(0);
     }
 
-    private String title() {
-        return "SIT Equipment Maintenance Tracker — Shaggar Institute of Technology";
+    private void applyTitle(String section) {
+        setTitle("SIT Equipment Maintenance Tracker — "
+                + session.currentUser().getDisplayName()
+                + (section == null ? "" : " · " + section));
     }
 
     // ---------------------------------------------------------------- sidebar
@@ -205,8 +207,16 @@ public class MainFrame extends JFrame {
     /** Shows section {@code index}, highlighting its nav button. */
     public void showSection(int index) {
         NavEntry entry = nav.get(index);
+        applyTitle(entry.title());
         for (NavEntry n : nav) {
-            n.button().setBackground(n == entry ? Theme.SIDEBAR_ACTIVE : Theme.SIDEBAR);
+            JButton b = n.button();
+            boolean active = n == entry;
+            b.setBackground(active ? Theme.SIDEBAR_ACTIVE : Theme.SIDEBAR);
+            b.setBorderPainted(true);
+            b.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 4, 0, 0,
+                            active ? Theme.ACCENT : Theme.SIDEBAR),
+                    BorderFactory.createEmptyBorder(11, 10, 11, 14)));
         }
         if (entry.panel() instanceof Refreshable r) {
             r.refresh();
