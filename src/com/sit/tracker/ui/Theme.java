@@ -32,9 +32,10 @@ public final class Theme {
     public static final Color BG = new Color(0xF3F5F9);          // window background
     public static final Color SIDEBAR = new Color(0x1B2437);     // navigation rail
     public static final Color SIDEBAR_HOVER = new Color(0x28324B);
-    public static final Color SIDEBAR_ACTIVE = new Color(0x354470);
-    public static final Color ACCENT = new Color(0x4F46E5);      // primary action
-    public static final Color ACCENT_DARK = new Color(0x4038C7);
+    public static final Color SIDEBAR_ACTIVE = new Color(0x1E5247);
+    public static final Color ACCENT = new Color(0x00CC99);      // primary action (teal)
+    public static final Color ACCENT_DARK = new Color(0x00A87E);
+    public static final Color ON_ACCENT = new Color(0x06302A);   // readable text on teal
     public static final Color CARD = Color.WHITE;
     public static final Color BORDER = new Color(0xE2E6EE);
     public static final Color TEXT_DARK = new Color(0x111827);
@@ -147,7 +148,7 @@ public final class Theme {
 
     public static JButton primaryButton(String text) {
         JButton b = new JButton(text);
-        styleButton(b, ACCENT, Color.WHITE);
+        styleButton(b, ACCENT, ON_ACCENT);
         return b;
     }
 

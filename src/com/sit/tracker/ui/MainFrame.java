@@ -83,7 +83,7 @@ public class MainFrame extends JFrame {
         brand.setBorder(BorderFactory.createEmptyBorder(22, 18, 18, 14));
         JLabel logo = new JLabel("SIT");
         logo.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
-        logo.setForeground(Color.WHITE);
+        logo.setForeground(Theme.ON_ACCENT);
         logo.setOpaque(true);
         logo.setBackground(Theme.ACCENT);
         logo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
@@ -111,7 +111,7 @@ public class MainFrame extends JFrame {
         userCard.setBorder(BorderFactory.createEmptyBorder(10, 16, 18, 16));
         JLabel avatar = new JLabel(initials(session.currentUser().getFullName()));
         avatar.setFont(Theme.H3);
-        avatar.setForeground(Color.WHITE);
+        avatar.setForeground(Theme.ON_ACCENT);
         avatar.setOpaque(true);
         avatar.setBackground(Theme.ACCENT);
         avatar.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
