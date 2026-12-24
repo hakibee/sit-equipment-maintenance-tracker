@@ -49,8 +49,8 @@ public class TicketsPanel extends JPanel implements Refreshable {
     private final Session session;
 
     private final DefaultTableModel model = new DefaultTableModel(
-            new Object[] {"ID", "Asset", "Urgency", "Title", "Status", "Assigned to",
-                    "Reported by", "Created"}, 0) {
+            new Object[] {"ID", "Asset", "Urgency", "Title", "Status", "SLA",
+                    "Assigned to", "Reported by", "Created"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -103,7 +103,7 @@ public class TicketsPanel extends JPanel implements Refreshable {
         add(toolbar, BorderLayout.NORTH);
 
         Theme.styleTable(table);
-        Theme.columnWidths(table, 80, 85, 95, 180, 115, 130, 120, 140);
+        Theme.columnWidths(table, 80, 85, 95, 180, 115, 105, 130, 120, 140);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         Theme.setRenderer(table, Theme.pillRenderer());
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -139,9 +139,26 @@ public class TicketsPanel extends JPanel implements Refreshable {
         for (Ticket t : visible) {
             model.addRow(new Object[] {
                     t.getId(), t.getAssetId(), t.getUrgency().getLabel(), t.getTitle(),
-                    t.getStatus().getLabel(), displayName(t.getAssignedToId()),
+                    t.getStatus().getLabel(), slaLine(t), displayName(t.getAssignedToId()),
                     displayName(t.getReportedById()), t.getCreatedAt().format(TS)});
         }
+    }
+
+    /** Response-time SLA line (pill renderer paints overdue values red). */
+    private String slaLine(Ticket t) {
+        if (t.getStatus() == TicketStatus.RESOLVED) {
+            return "Resolved";
+        }
+        java.time.LocalDateTime due = t.getCreatedAt()
+                .plusHours(t.getUrgency().getTargetResponseHours());
+        long mins = java.time.Duration.between(java.time.LocalDateTime.now(), due).toMinutes();
+        if (mins < 0) {
+            return "Overdue " + (-mins / 60) + "h";
+        }
+        if (mins < 60) {
+            return "Due in " + mins + "m";
+        }
+        return "Due in " + (mins / 60) + "h";
     }
 
     private String displayName(String userId) {

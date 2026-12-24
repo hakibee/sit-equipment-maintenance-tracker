@@ -107,6 +107,7 @@ public class AssetsPanel extends JPanel implements Refreshable {
         add(toolbar, BorderLayout.NORTH);
 
         Theme.styleTable(table);
+        table.setAutoCreateRowSorter(true);
         Theme.columnWidths(table, 95, 150, 220, 120, 85, 175, 115);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         Theme.setRenderer(table, Theme.pillRenderer());
