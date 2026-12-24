@@ -58,6 +58,32 @@ public final class Theme {
 
     // ---------------------------------------------------------------- fonts
 
+    /* Bundled typeface: Space Grotesk, SIL OFL 1.1 (see src/fonts/OFL.txt). */
+    public static final Font FONT_REGULAR = loadFont("SpaceGrotesk-Regular.ttf");
+    public static final Font FONT_MEDIUM = loadFont("SpaceGrotesk-Medium.ttf");
+    public static final Font FONT_BOLD = loadFont("SpaceGrotesk-Bold.ttf");
+
+    private static Font loadFont(String fileName) {
+        try (java.io.InputStream in = Theme.class.getResourceAsStream("/fonts/" + fileName)) {
+            if (in != null) {
+                return Font.createFont(Font.TRUETYPE_FONT, in);
+            }
+        } catch (Exception ignored) {
+            // fall through to the filesystem candidates below
+        }
+        for (String dir : new String[] {"out/fonts", "src/fonts", "fonts", "../fonts"}) {
+            java.io.File f = new java.io.File(dir, fileName);
+            if (f.isFile()) {
+                try {
+                    return Font.createFont(Font.TRUETYPE_FONT, f);
+                } catch (Exception ignored) {
+                    // keep looking
+                }
+            }
+        }
+        return new Font(Font.SANS_SERIF, Font.PLAIN, 12);
+    }
+
     public static final Font H1 = sans(Font.BOLD, 22);
     public static final Font H2 = sans(Font.BOLD, 16);
     public static final Font H3 = sans(Font.BOLD, 13);
