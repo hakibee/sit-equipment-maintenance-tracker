@@ -58,6 +58,9 @@ public class MainFrame extends JFrame {
         setMinimumSize(new Dimension(1060, 660));
         setSize(1240, 780);
         setLocationRelativeTo(null);
+        // Start maximized: MAXIMIZED_BOTH fills the screen but keeps
+        // the OS taskbar visible (unlike full-screen-exclusive mode).
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
 
         setLayout(new BorderLayout());
         add(buildSidebar(), BorderLayout.WEST);
