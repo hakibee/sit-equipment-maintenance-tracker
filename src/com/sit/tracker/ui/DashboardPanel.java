@@ -220,7 +220,8 @@ public class DashboardPanel extends JPanel implements Refreshable {
 
         if (auditVisible) {
             ctx.audit().recentEntries(9).forEach(e -> {
-                JLabel l = new JLabel("<html><b>" + e.getTimestamp().format(TS)
+                JLabel l = new JLabel("<html>" + dotFor(e.getAction())
+                        + "<b>" + e.getTimestamp().format(TS)
                         + "</b>  " + esc(e.getActorId()) + " — " + esc(e.getAction())
                         + "  <font color='#6B7280'>" + esc(trim(e.getDetails(), 52)) + "</font></html>");
                 l.setFont(Theme.BODY);
@@ -253,6 +254,23 @@ public class DashboardPanel extends JPanel implements Refreshable {
         p.setOpaque(false);
         p.add(list, BorderLayout.NORTH);
         return p;
+    }
+
+    /** Colored status dot per audit action family (HTML span). */
+    private String dotFor(String action) {
+        String color;
+        if (action.startsWith("LOGIN_SUCCESS")) {
+            color = "#0E8A6D";
+        } else if (action.startsWith("LOGIN_FAILED")) {
+            color = "#B91C1C";
+        } else if (action.contains("TICKET")) {
+            color = "#B45309";
+        } else if (action.contains("MAINTENANCE")) {
+            color = "#1D4ED8";
+        } else {
+            color = "#6B7280";
+        }
+        return "<font color='" + color + "'>&#9679;</font> ";
     }
 
     // ---------------------------------------------------------------- helpers

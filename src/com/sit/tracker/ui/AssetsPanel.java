@@ -48,6 +48,9 @@ public class AssetsPanel extends JPanel implements Refreshable {
     };
     private final JTable table = new JTable(model);
     private final JTextField search = new JTextField(18);
+    private final javax.swing.JComboBox<String> statusFilter = new javax.swing.JComboBox<>(
+            new String[] {"All statuses", "In service", "Under maintenance",
+                    "Faulty", "Retired"});
     private List<Asset> current = List.of();
 
     public AssetsPanel(AppContext ctx, Session session) {
@@ -93,6 +96,13 @@ public class AssetsPanel extends JPanel implements Refreshable {
         });
 
         toolbar.add(actions, BorderLayout.WEST);
+
+        JPanel filterBox = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
+        filterBox.setOpaque(false);
+        filterBox.add(new JLabel("Status:"));
+        statusFilter.addActionListener(e -> applyFilter());
+        filterBox.add(statusFilter);
+        toolbar.add(filterBox, BorderLayout.CENTER);
         toolbar.add(searchBox, BorderLayout.EAST);
         add(toolbar, BorderLayout.NORTH);
 
@@ -120,7 +130,10 @@ public class AssetsPanel extends JPanel implements Refreshable {
             String haystack = (a.getId() + " " + a.getSerialNumber() + " " + a.getName() + " "
                     + a.getCategory() + " " + a.getRoomLabel() + " " + a.getStatus().getLabel())
                     .toLowerCase(Locale.ROOT);
-            if (q.isEmpty() || haystack.contains(q)) {
+            String sel = (String) statusFilter.getSelectedItem();
+            boolean statusOk = sel == null || sel.equals("All statuses")
+                    || sel.equals(a.getStatus().getLabel());
+            if (statusOk && (q.isEmpty() || haystack.contains(q))) {
                 model.addRow(new Object[] {
                         a.getId(), a.getSerialNumber(), a.getName(), a.getCategory(),
                         a.getRoomLabel(), a.getStatus().getLabel(),
