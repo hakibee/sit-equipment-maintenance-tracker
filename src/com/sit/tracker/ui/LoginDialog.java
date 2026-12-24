@@ -50,7 +50,7 @@ public class LoginDialog extends JDialog {
         brand.setBackground(Theme.SIDEBAR);
         brand.setLayout(new GridBagLayout());
         JLabel logo = new JLabel("SIT");
-        logo.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 26));
+        logo.setFont(Theme.STAT);
         logo.setForeground(Color.WHITE);
         logo.setOpaque(true);
         logo.setBackground(Theme.ACCENT);

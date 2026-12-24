@@ -84,16 +84,16 @@ public final class Theme {
         return new Font(Font.SANS_SERIF, Font.PLAIN, 12);
     }
 
-    public static final Font H1 = sans(Font.BOLD, 22);
-    public static final Font H2 = sans(Font.BOLD, 16);
-    public static final Font H3 = sans(Font.BOLD, 13);
-    public static final Font BODY = sans(Font.PLAIN, 13);
-    public static final Font BODY_BOLD = sans(Font.BOLD, 13);
-    public static final Font SMALL = sans(Font.PLAIN, 11);
-    public static final Font STAT = sans(Font.BOLD, 28);
+    public static final Font H1 = grotesk(FONT_BOLD, 22);
+    public static final Font H2 = grotesk(FONT_BOLD, 16);
+    public static final Font H3 = grotesk(FONT_BOLD, 13);
+    public static final Font BODY = grotesk(FONT_REGULAR, 13);
+    public static final Font BODY_BOLD = grotesk(FONT_MEDIUM, 13);
+    public static final Font SMALL = grotesk(FONT_REGULAR, 11);
+    public static final Font STAT = grotesk(FONT_BOLD, 28);
 
-    private static Font sans(int style, int size) {
-        return new Font(Font.SANS_SERIF, style, size);
+    private static Font grotesk(Font face, int size) {
+        return face.deriveFont((float) size);
     }
 
     private Theme() {

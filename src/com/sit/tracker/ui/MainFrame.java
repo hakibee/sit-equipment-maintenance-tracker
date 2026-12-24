@@ -82,7 +82,7 @@ public class MainFrame extends JFrame {
         brand.setOpaque(false);
         brand.setBorder(BorderFactory.createEmptyBorder(22, 18, 18, 14));
         JLabel logo = new JLabel("SIT");
-        logo.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 15));
+        logo.setFont(Theme.BODY_BOLD);
         logo.setForeground(Theme.ON_ACCENT);
         logo.setOpaque(true);
         logo.setBackground(Theme.ACCENT);
