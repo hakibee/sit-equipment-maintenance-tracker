@@ -48,6 +48,7 @@ public class MainFrame extends JFrame {
         this.onLogout = onLogout;
 
         setTitle(title());
+        setIconImages(IconFactory.appIcons());
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
