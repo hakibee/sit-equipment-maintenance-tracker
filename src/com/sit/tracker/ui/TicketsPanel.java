@@ -508,7 +508,10 @@ public class TicketsPanel extends JPanel implements Refreshable {
         }
 
         private void loadHistory() {
-            historyArea.setText(String.join("\n", ticket.getHistory()));
+            // friendlier timestamps: 2026-12-23T17:15 -> 2026-12-23 17:15
+            historyArea.setText(ticket.getHistory().stream()
+                    .map(h -> h.replaceFirst("T(\\d{2}:\\d{2})", " $1"))
+                    .collect(java.util.stream.Collectors.joining("\n")));
             historyArea.setCaretPosition(0);
         }
 

@@ -21,6 +21,7 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.time.LocalDate;
@@ -38,7 +39,7 @@ public class MaintenancePanel extends JPanel implements Refreshable {
     private final Session session;
 
     private final DefaultTableModel plansModel = new DefaultTableModel(
-            new Object[] {"Plan", "Asset", "Task", "Interval", "Last service", "Next due", "State"}, 0) {
+            new Object[] {"Plan", "Asset", "Task", "Interval", "Last service", "Next due", "State", "Schedule"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -89,8 +90,21 @@ public class MaintenancePanel extends JPanel implements Refreshable {
         center.setOpaque(false);
 
         Theme.styleTable(plansTable);
-        Theme.columnWidths(plansTable, 85, 90, 260, 95, 115, 115, 125);
+        Theme.columnWidths(plansTable, 85, 90, 260, 95, 115, 115, 125, 120);
         Theme.setRenderer(plansTable, Theme.pillRenderer());
+        plansTable.getColumnModel().getColumn(7).setCellRenderer(
+                new javax.swing.table.DefaultTableCellRenderer() {
+                    @Override
+                    public java.awt.Component getTableCellRendererComponent(
+                            javax.swing.JTable t, Object value, boolean sel, boolean foc,
+                            int row, int col) {
+                        super.getTableCellRendererComponent(t, value, sel, foc, row, col);
+                        ScheduleBar bar = new ScheduleBar(((Number) value).intValue(),
+                                sel ? t.getSelectionBackground() : t.getBackground());
+                        bar.setPreferredSize(new Dimension(110, 14));
+                        return bar;
+                    }
+                });
         plansTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         plansTable.getSelectionModel().addListSelectionListener(e -> loadHistory());
         JScrollPane plansScroll = new JScrollPane(plansTable);
@@ -135,11 +149,19 @@ public class MaintenancePanel extends JPanel implements Refreshable {
             } else {
                 state = "Due in " + days + "d";
             }
+            int percent = 0;
+            if (p.getLastServiceDate() != null
+                    && p.getNextDueDate().isAfter(p.getLastServiceDate())) {
+                long total = p.getNextDueDate().toEpochDay()
+                        - p.getLastServiceDate().toEpochDay();
+                long done = today.toEpochDay() - p.getLastServiceDate().toEpochDay();
+                percent = (int) Math.max(0, Math.round(100.0 * done / total));
+            }
             plansModel.addRow(new Object[] {
                     p.getId(), p.getAssetId(), p.getTaskDescription(),
                     p.getIntervalDays() + " days",
                     p.getLastServiceDate() == null ? "—" : p.getLastServiceDate().toString(),
-                    p.getNextDueDate().toString(), state});
+                    p.getNextDueDate().toString(), state, percent});
         }
         if (plansTable.getSelectedRow() < 0 && plansTable.getRowCount() > 0) {
             plansTable.setRowSelectionInterval(0, 0); // shows the history right away
@@ -156,6 +178,30 @@ public class MaintenancePanel extends JPanel implements Refreshable {
         }
         String id = (String) plansModel.getValueAt(plansTable.convertRowIndexToModel(row), 0);
         return plans.stream().filter(p -> p.getId().equals(id)).findFirst().orElse(null);
+    }
+
+    /** Slim progress bar cell for the plan schedule (teal, red when overdue). */
+    private static final class ScheduleBar extends javax.swing.JComponent {
+        private final int percent;
+        private final Color background;
+
+        ScheduleBar(int percent, Color background) {
+            this.percent = Math.max(0, Math.min(100, percent));
+            this.background = background;
+            setOpaque(true);
+        }
+
+        @Override
+        protected void paintComponent(java.awt.Graphics g0) {
+            java.awt.Graphics2D g = (java.awt.Graphics2D) g0;
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING,
+                    java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(background);
+            g.fillRect(0, 0, getWidth(), getHeight());
+            int w = (int) (Math.max(getWidth() - 12, 2) * percent / 100.0);
+            g.setColor(percent >= 100 ? Theme.DANGER : Theme.ACCENT);
+            g.fillRoundRect(6, getHeight() / 2 - 4, w, 8, 6, 6);
+        }
     }
 
     private JComboBox<Asset> assetCombo() {
