@@ -95,6 +95,40 @@ public class ReportService {
     }
 
     /** Overdue maintenance plans (next service date already passed). */
+    /** Average resolution hours per technician over resolved tickets. */
+    public Map<String, Double> mttrHoursByTechnician() {
+        Map<String, List<Ticket>> byTech = new java.util.HashMap<>();
+        for (Ticket t : store.tickets().findAll()) {
+            if (t.getStatus() == com.sit.tracker.model.TicketStatus.RESOLVED
+                    && t.getResolvedAt() != null && t.getAssignedToId() != null) {
+                byTech.computeIfAbsent(t.getAssignedToId(),
+                        k -> new java.util.ArrayList<>()).add(t);
+            }
+        }
+        Map<String, Double> out = new java.util.LinkedHashMap<>();
+        byTech.entrySet().stream()
+                .sorted(java.util.Map.Entry.comparingByKey())
+                .forEach(e -> {
+                    double avgMin = e.getValue().stream().mapToLong(t ->
+                            java.time.Duration.between(t.getCreatedAt(), t.getResolvedAt())
+                                    .toMinutes()).average().orElse(0);
+                    store.users().findById(e.getKey()).ifPresent(
+                            u -> out.put(u.getDisplayName(), avgMin / 60.0));
+                });
+        return out;
+    }
+
+    /** Tickets created and resolved within the last {@code days} days. */
+    public long[] throughputLastDays(int days) {
+        java.time.LocalDateTime since = java.time.LocalDateTime.now().minusDays(days);
+        long created = store.tickets().findAll().stream()
+                .filter(t -> t.getCreatedAt().isAfter(since)).count();
+        long resolved = store.tickets().findAll().stream()
+                .filter(t -> t.getResolvedAt() != null && t.getResolvedAt().isAfter(since))
+                .count();
+        return new long[] {created, resolved};
+    }
+
     public List<MaintenancePlan> overduePlans() {
         LocalDate today = LocalDate.now();
         return store.plans().findAll().stream()

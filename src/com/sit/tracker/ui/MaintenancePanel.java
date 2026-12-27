@@ -46,6 +46,8 @@ public class MaintenancePanel extends JPanel implements Refreshable {
         }
     };
     private final JTable plansTable = new JTable(plansModel);
+    private final javax.swing.JComboBox<String> planFilter = new javax.swing.JComboBox<>(
+            new String[] {"All plans", "Due soon (14d)", "Overdue", "Paused"});
 
     private final DefaultTableModel historyModel = new DefaultTableModel(
             new Object[] {"Record", "Date", "Type", "What was done", "Technician", "Hours"}, 0) {
@@ -84,6 +86,10 @@ public class MaintenancePanel extends JPanel implements Refreshable {
             record.addActionListener(e -> recordServiceDialog());
             toolbar.add(record);
         }
+        toolbar.add(javax.swing.Box.createHorizontalStrut(12));
+        toolbar.add(new JLabel("Show:"));
+        planFilter.addActionListener(e -> rebuildPlans());
+        toolbar.add(planFilter);
         add(toolbar, BorderLayout.NORTH);
 
         JPanel center = new JPanel(new BorderLayout(0, 14));
@@ -135,9 +141,22 @@ public class MaintenancePanel extends JPanel implements Refreshable {
     }
 
     private void rebuildPlans() {
-        plansModel.setRowCount(0);
         LocalDate today = LocalDate.now();
+        String fSel = (String) planFilter.getSelectedItem();
+        String sel = fSel == null ? "All plans" : fSel;
+        java.util.function.Predicate<MaintenancePlan> matches = p ->
+                switch (sel) {
+                    case "Due soon (14d)" -> !p.getNextDueDate().isBefore(today)
+                            && p.getNextDueDate().toEpochDay() - today.toEpochDay() <= 14;
+                    case "Overdue" -> p.isActive() && p.getNextDueDate().isBefore(today);
+                    case "Paused" -> !p.isActive();
+                    default -> true;
+                };
+        plansModel.setRowCount(0);
         for (MaintenancePlan p : plans) {
+            if (!matches.test(p)) {
+                continue;
+            }
             long days = p.getNextDueDate().toEpochDay() - today.toEpochDay();
             String state;
             if (!p.isActive()) {

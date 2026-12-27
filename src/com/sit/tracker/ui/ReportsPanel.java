@@ -36,6 +36,7 @@ public class ReportsPanel extends JPanel implements Refreshable {
     private final JLabel mttrValue = new JLabel("—");
     private final JLabel mttrDetail = new JLabel(" ");
     private final JPanel urgencyRow = new JPanel(new GridLayout(1, 0, 12, 12));
+    private final JPanel techRow = new JPanel(new GridLayout(1, 0, 12, 12));
     private final JPanel openByStatus = new JPanel(new GridBagLayout());
     private final JPanel openByUrgency = new JPanel(new GridBagLayout());
     private final JPanel assetsByStatus = new JPanel(new GridBagLayout());
@@ -74,6 +75,8 @@ public class ReportsPanel extends JPanel implements Refreshable {
         mttrCard.add(mttrText, BorderLayout.WEST);
         urgencyRow.setOpaque(false);
         mttrCard.add(urgencyRow, BorderLayout.CENTER);
+        techRow.setOpaque(false);
+        mttrCard.add(techRow, BorderLayout.EAST);
 
         JPanel top = new JPanel(new BorderLayout(0, 12));
         top.setOpaque(false);
@@ -139,6 +142,22 @@ public class ReportsPanel extends JPanel implements Refreshable {
         }
         byUrgency.forEach((u, hours) -> urgencyRow.add(Theme.statCard(
                 String.format("%.1f h", hours), u.getLabel() + " · MTTR", Theme.INFO)));
+        techRow.removeAll();
+        Map<String, Double> byTech = reports.mttrHoursByTechnician();
+        if (byTech.isEmpty()) {
+            JLabel noneTech = new JLabel("  No technician MTTR yet.");
+            noneTech.setFont(Theme.BODY);
+            noneTech.setForeground(Theme.TEXT_MUTED);
+            techRow.add(noneTech);
+        }
+        byTech.forEach((name, hours) -> techRow.add(Theme.statCard(
+                String.format("%.1f h", hours), name, Theme.PURPLE)));
+        long[] tp = reports.throughputLastDays(30);
+        techRow.add(Theme.statCard(String.valueOf(tp[0]), "Created · 30 days", Theme.ACCENT));
+        techRow.add(Theme.statCard(String.valueOf(tp[1]), "Resolved · 30 days", Theme.SUCCESS));
+        techRow.revalidate();
+        techRow.repaint();
+
         urgencyRow.revalidate();
         urgencyRow.repaint();
 
