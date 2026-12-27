@@ -56,6 +56,9 @@ public class AuditPanel extends JPanel implements Refreshable {
             }
         });
         filterBar.add(actionFilter);
+        javax.swing.JButton export = Theme.subtleButton("Export CSV");
+        export.addActionListener(e -> exportCsv());
+        filterBar.add(export);
         north.add(filterBar);
         add(north, BorderLayout.NORTH);
 
@@ -93,6 +96,39 @@ public class AuditPanel extends JPanel implements Refreshable {
         }
         if (model.getRowCount() > 0) {
             table.setRowSelectionInterval(0, 0);
+        }
+    }
+
+    /** Writes the visible (filtered) rows to a CSV file. */
+    private void exportCsv() {
+        javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
+        chooser.setSelectedFile(new java.io.File("sit-audit-log.csv"));
+        if (chooser.showSaveDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        java.io.File target = chooser.getSelectedFile();
+        try (java.io.PrintWriter out = new java.io.PrintWriter(target)) {
+            out.println("id,time,actor,role,action,entity,details");
+            for (int i = 0; i < model.getRowCount(); i++) {
+                StringBuilder line = new StringBuilder();
+                for (int col = 0; col < model.getColumnCount(); col++) {
+                    if (col > 0) {
+                        line.append(',');
+                    }
+                    String v = String.valueOf(model.getValueAt(i, col)).replace("\n", " ");
+                    if (v.contains(",") || v.contains("\"")) {
+                        v = '"' + v.replace("\"", "\"\"") + '"';
+                    }
+                    line.append(v);
+                }
+                out.println(line);
+            }
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Exported " + model.getRowCount() + " entries to " + target.getName(),
+                    "Export complete", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+        } catch (java.io.IOException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Could not write file: " + ex.getMessage(),
+                    "Export failed", javax.swing.JOptionPane.WARNING_MESSAGE);
         }
     }
 }
