@@ -100,6 +100,14 @@ public final class Theme {
         // static theme holder, not instantiable
     }
 
+    // ------------------------------------------------------------ formatting
+
+    /** Shared date/time formats for tables and cards. */
+    public static final java.time.format.DateTimeFormatter FMT_D =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    public static final java.time.format.DateTimeFormatter FMT_TS =
+            java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
     // ---------------------------------------------------------------- setup
 
     /** Installs the Nimbus look-and-feel with the application's palette. */
@@ -306,6 +314,7 @@ public final class Theme {
                 java.awt.Component c = super.getTableCellRendererComponent(
                         table, value, isSelected, hasFocus, row, column);
                 String text = value == null ? "" : value.toString();
+                setToolTipText(text.isBlank() ? null : text);
                 if (text.startsWith("Overdue")) {
                     setForeground(DANGER);
                     setBackground(isSelected ? table.getSelectionBackground() : DANGER_BG);

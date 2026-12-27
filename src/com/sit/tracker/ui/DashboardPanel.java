@@ -34,7 +34,7 @@ import java.util.List;
  */
 public class DashboardPanel extends JPanel implements Refreshable {
 
-    private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final DateTimeFormatter TS = Theme.FMT_TS;
 
     private final AppContext ctx;
     private final Session session;
