@@ -29,7 +29,7 @@ public class UsersPanel extends JPanel implements Refreshable {
     private final Session session;
 
     private final DefaultTableModel model = new DefaultTableModel(
-            new Object[] {"ID", "Full name", "Username", "Role"}, 0) {
+            new Object[] {"ID", "Full name", "Username", "Role", "Created"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -65,7 +65,7 @@ public class UsersPanel extends JPanel implements Refreshable {
         add(toolbar, BorderLayout.NORTH);
 
         Theme.styleTable(table);
-        Theme.columnWidths(table, 90, 210, 140, 220);
+        Theme.columnWidths(table, 85, 200, 130, 195, 120);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         Theme.setRenderer(table, Theme.pillRenderer());
         add(new JScrollPane(table), BorderLayout.CENTER);
@@ -83,7 +83,8 @@ public class UsersPanel extends JPanel implements Refreshable {
                     continue;
                 }
                 model.addRow(new Object[] {u.getId(), u.getFullName(), u.getUsername(),
-                        u.getRole().getLabel()});
+                        u.getRole().getLabel(),
+                        u.getCreatedAt() == null ? "—" : u.getCreatedAt().toString()});
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Not allowed",

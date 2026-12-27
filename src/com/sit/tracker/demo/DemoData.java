@@ -52,9 +52,13 @@ public final class DemoData {
         saveUser(store, "user3", "user123", "Meron Fikru", Role.GENERAL_USER);
     }
 
+    private static int userSeedDay;
+
     private static void saveUser(DataStore store, String username, String password,
                                  String fullName, Role role) {
-        store.users().save(new User(store.nextId("USR"), username, password, fullName, role));
+        User user = new User(store.nextId("USR"), username, password, fullName, role);
+        user.setCreatedAt(java.time.LocalDate.of(2026, 1, 5).plusDays(userSeedDay++));
+        store.users().save(user);
     }
 
     // ------------------------------------------------------------------ assets

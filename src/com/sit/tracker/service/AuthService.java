@@ -93,6 +93,7 @@ public class AuthService {
         }
 
         User user = new User(store.nextId("USR"), username, password, fullName, role);
+        user.setCreatedAt(java.time.LocalDate.now());
         users.save(user);
         audit.log(session, "USER_CREATED", "USER", user.getId(),
                 user.getDisplayName() + " created with role " + role.getLabel());

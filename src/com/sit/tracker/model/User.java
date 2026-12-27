@@ -50,6 +50,16 @@ public class User implements Identifiable<String> {
     }
 
     /** Display name used in menus and logs, e.g. "Hanna Tesfaye (user1)". */
+    private java.time.LocalDate createdAt; // optional account creation date
+
+    public java.time.LocalDate getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(java.time.LocalDate createdAt) {
+        this.createdAt = createdAt;
+    }
+
     public String getDisplayName() {
         return fullName + " (" + username + ")";
     }
