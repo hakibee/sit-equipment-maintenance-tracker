@@ -173,6 +173,23 @@ public class MainFrame extends JFrame {
         register("Reports", new ReportsPanel(ctx, session), Permission.VIEW_REPORTS);
         register("Audit Log", new AuditPanel(ctx, session), Permission.VIEW_AUDIT_LOG);
         register("Users", new UsersPanel(ctx, session), Permission.MANAGE_USERS);
+
+        // Ctrl/Cmd+1..N jumps straight to a section
+        javax.swing.JRootPane rp = getRootPane();
+        for (int i = 1; i <= nav.size(); i++) {
+            final int idx = i - 1;
+            String key = "goto-section-" + i;
+            rp.getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW)
+                    .put(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_0 + i,
+                            java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()),
+                            key);
+            rp.getActionMap().put(key, new javax.swing.AbstractAction() {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    showSection(idx);
+                }
+            });
+        }
     }
 
     private void register(String title, JPanel panel, Permission required) {
