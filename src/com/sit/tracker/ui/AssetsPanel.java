@@ -66,7 +66,8 @@ public class AssetsPanel extends JPanel implements Refreshable {
                 "Laboratory equipment with serial numbers, locations and QR labels."), BorderLayout.NORTH);
 
         // toolbar
-        JPanel toolbar = new JPanel(new BorderLayout(12, 0));
+        JPanel toolbar = new JPanel(
+                new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 10, 4));
         toolbar.setOpaque(false);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         actions.setOpaque(false);
@@ -97,15 +98,15 @@ public class AssetsPanel extends JPanel implements Refreshable {
             @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { applyFilter(); }
         });
 
-        toolbar.add(actions, BorderLayout.WEST);
+        toolbar.add(actions);
 
         JPanel filterBox = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
         filterBox.setOpaque(false);
         filterBox.add(new JLabel("Status:"));
         statusFilter.addActionListener(e -> applyFilter());
         filterBox.add(statusFilter);
-        toolbar.add(filterBox, BorderLayout.CENTER);
-        toolbar.add(searchBox, BorderLayout.EAST);
+        toolbar.add(filterBox);
+        toolbar.add(searchBox);
         JPanel north = new JPanel();
         north.setLayout(new javax.swing.BoxLayout(north, javax.swing.BoxLayout.Y_AXIS));
         north.setOpaque(false);

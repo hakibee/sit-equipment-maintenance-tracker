@@ -58,12 +58,20 @@ public class MainFrame extends JFrame {
                 confirmExit();
             }
         });
-        setMinimumSize(new Dimension(1060, 660));
-        setSize(1240, 780);
+        // Open small and centered, fitted to whatever screen we run on:
+        // never larger than 90% of the usable area (taskbar respected).
+        java.awt.GraphicsConfiguration gc = getGraphicsConfiguration();
+        java.awt.Rectangle screenBounds = gc.getBounds();
+        java.awt.Insets taskbar = getToolkit().getScreenInsets(gc);
+        int usableW = screenBounds.width - taskbar.left - taskbar.right;
+        int usableH = screenBounds.height - taskbar.top - taskbar.bottom;
+        int w = Math.min(980, (int) (usableW * 0.9));
+        int h = Math.min(620, (int) (usableH * 0.9));
+        setSize(w, h);
+        // freely resizable: floors at 760x520 (less on tiny screens)
+        // and the tables, lists and cards reflow in their scroll panes
+        setMinimumSize(new Dimension(Math.min(760, w), Math.min(520, h)));
         setLocationRelativeTo(null);
-        // Start maximized: MAXIMIZED_BOTH fills the screen but keeps
-        // the OS taskbar visible (unlike full-screen-exclusive mode).
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
 
         setLayout(new BorderLayout());
         add(buildSidebar(), BorderLayout.WEST);

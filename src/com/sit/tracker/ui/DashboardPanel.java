@@ -40,7 +40,9 @@ public class DashboardPanel extends JPanel implements Refreshable {
     private final Session session;
     private final java.util.function.IntConsumer go;
 
-    private final JPanel stats = new JPanel(new GridLayout(1, 0, 12, 12));
+    // 3-per-row grid: cards keep full width and wrap cleanly on any
+    // window size (one row of six on wide screens, stacked when narrow)
+    private final JPanel stats = new JPanel(new GridLayout(0, 3, 12, 8));
     private final JPanel leftCard = Theme.card();
     private final JPanel rightCard = Theme.card();
 

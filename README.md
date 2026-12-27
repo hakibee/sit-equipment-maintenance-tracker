@@ -34,8 +34,9 @@ Notes:
 
 - The bundled Space Grotesk typeface loads from `src/fonts/`
   automatically — no extra install steps (SIL OFL 1.1 license included).
-- The window opens maximized while keeping the OS taskbar visible, and
-  carries a custom teal app icon drawn in code — no image assets needed.
+- The window opens small and centered — sized to fit any screen — and
+  reflows freely when resized; it also carries a custom teal app icon
+  drawn in code — no image assets needed.
 
 A desktop window opens with the login screen. Run the built-in verification
 suite (29 checks covering RBAC, the ticket lifecycle, assignment rules, MTTR,
