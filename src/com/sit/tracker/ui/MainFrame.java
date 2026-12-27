@@ -1,5 +1,6 @@
 package com.sit.tracker.ui;
 
+import com.sit.tracker.Main;
 import com.sit.tracker.auth.AccessControl;
 import com.sit.tracker.model.Permission;
 import com.sit.tracker.auth.Session;
@@ -149,6 +150,20 @@ public class MainFrame extends JFrame {
         g.anchor = GridBagConstraints.WEST;
         g.insets = new Insets(10, 0, 0, 0);
         userCard.add(logout, g);
+
+        JButton about = new JButton("About");
+        about.setForeground(Theme.TEXT_ON_DARK_MUTED);
+        about.setFont(Theme.SMALL);
+        about.setOpaque(false);
+        about.setBorderPainted(false);
+        about.setHorizontalAlignment(SwingConstants.LEFT);
+        about.addActionListener(e -> showAbout());
+        g = new GridBagConstraints();
+        g.gridx = 0;
+        g.gridy = 3;
+        g.gridwidth = 2;
+        g.anchor = GridBagConstraints.WEST;
+        userCard.add(about, g);
         sidebar.add(userCard, BorderLayout.SOUTH);
 
         return sidebar;
@@ -276,6 +291,15 @@ public class MainFrame extends JFrame {
             dispose();
             onLogout.run();
         }
+    }
+
+    private void showAbout() {
+        JOptionPane.showMessageDialog(this,
+                "SIT Equipment Maintenance Tracker " + Main.VERSION
+                        + "\nShaggar Institute of Technology — Facilities Department\n\n"
+                        + "Java Swing desktop application.\n"
+                        + "Typeface: Space Grotesk (SIL OFL 1.1).",
+                "About", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void confirmExit() {

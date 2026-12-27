@@ -53,6 +53,7 @@ public class AssetsPanel extends JPanel implements Refreshable {
             new String[] {"All statuses", "In service", "Under maintenance",
                     "Faulty", "Retired"});
     private List<Asset> current = List.of();
+    private final javax.swing.JLabel countLabel = new javax.swing.JLabel();
 
     public AssetsPanel(AppContext ctx, Session session) {
         this.ctx = ctx;
@@ -105,7 +106,15 @@ public class AssetsPanel extends JPanel implements Refreshable {
         filterBox.add(statusFilter);
         toolbar.add(filterBox, BorderLayout.CENTER);
         toolbar.add(searchBox, BorderLayout.EAST);
-        add(toolbar, BorderLayout.NORTH);
+        JPanel north = new JPanel();
+        north.setLayout(new javax.swing.BoxLayout(north, javax.swing.BoxLayout.Y_AXIS));
+        north.setOpaque(false);
+        north.add(toolbar);
+        countLabel.setFont(Theme.SMALL);
+        countLabel.setForeground(Theme.TEXT_MUTED);
+        countLabel.setBorder(BorderFactory.createEmptyBorder(2, 2, 0, 0));
+        north.add(countLabel);
+        add(north, BorderLayout.NORTH);
 
         Theme.styleTable(table);
         table.setAutoCreateRowSorter(true);
@@ -162,9 +171,11 @@ public class AssetsPanel extends JPanel implements Refreshable {
                         a.getId(), a.getSerialNumber(), a.getName(), a.getCategory(),
                         a.getRoomLabel(), a.getStatus().getLabel(),
                         a.getPurchaseDate() == null ? "—" : a.getPurchaseDate(),
-                        a.getWarrantyUntil() == null ? "—" : a.getWarrantyUntil()});
+                    a.getWarrantyUntil() == null ? "—" : a.getWarrantyUntil()});
             }
         }
+        countLabel.setText("Showing " + model.getRowCount() + " of "
+                + current.size() + " assets");
     }
 
     private Asset selectedAsset() {

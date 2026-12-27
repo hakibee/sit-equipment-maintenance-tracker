@@ -57,6 +57,7 @@ public class TicketsPanel extends JPanel implements Refreshable {
         }
     };
     private final JTable table = new JTable(model);
+    private final javax.swing.JLabel countLabel = new javax.swing.JLabel();
     private final JComboBox<String> filter = new JComboBox<>();
 
     public TicketsPanel(AppContext ctx, Session session) {
@@ -100,7 +101,15 @@ public class TicketsPanel extends JPanel implements Refreshable {
         filterBox.add(filter);
         toolbar.add(actions, BorderLayout.WEST);
         toolbar.add(filterBox, BorderLayout.EAST);
-        add(toolbar, BorderLayout.NORTH);
+        JPanel north = new JPanel();
+        north.setLayout(new javax.swing.BoxLayout(north, javax.swing.BoxLayout.Y_AXIS));
+        north.setOpaque(false);
+        north.add(toolbar);
+        countLabel.setFont(Theme.SMALL);
+        countLabel.setForeground(Theme.TEXT_MUTED);
+        countLabel.setBorder(BorderFactory.createEmptyBorder(2, 2, 0, 0));
+        north.add(countLabel);
+        add(north, BorderLayout.NORTH);
 
         Theme.styleTable(table);
         Theme.columnWidths(table, 80, 85, 95, 180, 115, 105, 70, 130, 120, 140);
@@ -143,6 +152,8 @@ public class TicketsPanel extends JPanel implements Refreshable {
                     displayName(t.getAssignedToId()),
                     displayName(t.getReportedById()), t.getCreatedAt().format(TS)});
         }
+        countLabel.setText("Showing " + visible.size() + " of "
+                + all.size() + " tickets");
     }
 
     /** Number of working-history entries that are user notes. */

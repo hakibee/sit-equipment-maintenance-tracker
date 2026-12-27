@@ -21,6 +21,9 @@ import javax.swing.SwingUtilities;
  */
 public final class Main {
 
+    /** Application version, shown in the About dialog. */
+    public static final String VERSION = "1.1.0";
+
     private Main() {
         // not instantiable
     }
