@@ -145,26 +145,14 @@ public class TicketsPanel extends JPanel implements Refreshable {
         }
     }
 
-    /** Response-time SLA line (pill renderer paints overdue values red). */
     /** Number of working-history entries that are user notes. */
     private int noteCount(Ticket t) {
         return (int) t.getHistory().stream().filter(h -> h.contains("Note (")).count();
     }
 
+    /** Response-time SLA line (delegates to the shared TicketSla helper). */
     private String slaLine(Ticket t) {
-        if (t.getStatus() == TicketStatus.RESOLVED) {
-            return "Resolved";
-        }
-        java.time.LocalDateTime due = t.getCreatedAt()
-                .plusHours(t.getUrgency().getTargetResponseHours());
-        long mins = java.time.Duration.between(java.time.LocalDateTime.now(), due).toMinutes();
-        if (mins < 0) {
-            return "Overdue " + (-mins / 60) + "h";
-        }
-        if (mins < 60) {
-            return "Due in " + mins + "m";
-        }
-        return "Due in " + (mins / 60) + "h";
+        return com.sit.tracker.service.TicketSla.line(t);
     }
 
     private String displayName(String userId) {
@@ -359,10 +347,8 @@ public class TicketsPanel extends JPanel implements Refreshable {
                 return "resolved" + (ticket.getResolvedAt() == null
                         ? "" : " " + ticket.getResolvedAt().format(TS));
             }
-            java.time.LocalDateTime due = ticket.getCreatedAt().plusHours(
-                    ticket.getUrgency().getTargetResponseHours());
-            long mins = java.time.Duration.between(
-                    java.time.LocalDateTime.now(), due).toMinutes();
+            long mins = java.time.Duration.between(java.time.LocalDateTime.now(),
+                    com.sit.tracker.service.TicketSla.responseDueAt(ticket)).toMinutes();
             return mins < 0 ? "overdue by " + (-mins / 60) + " h"
                     : "in " + (mins / 60) + " h";
         }

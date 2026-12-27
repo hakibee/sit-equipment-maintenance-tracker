@@ -51,6 +51,7 @@ public class DemoSelfTest {
         check("Report: overdue plans detected", this::testOverduePlans);
         check("Auth: wrong password denied, correct password logs in", this::testLogin);
         check("Audit: status changes are recorded in the audit trail", this::testAuditTrail);
+        check("SLA: response due = created + urgency target", this::testTicketSla);
 
         System.out.printf("%nResult: %d passed, %d failed%n", passed, failed);
         return failed == 0;
@@ -200,6 +201,20 @@ public class DemoSelfTest {
         } catch (AccessDeniedException e) {
             throw new IllegalStateException("admin login failed in self-test", e);
         }
+    }
+
+    private void testTicketSla() throws Exception {
+        var all = ctx.tickets().allTickets(adminSession());
+        Ticket crit = all.stream()
+                .filter(t -> t.getUrgency() == com.sit.tracker.model.Urgency.CRITICAL)
+                .findFirst().orElseThrow();
+        var due = com.sit.tracker.service.TicketSla.responseDueAt(crit);
+        expect(due.equals(crit.getCreatedAt()
+                        .plusHours(crit.getUrgency().getTargetResponseHours())),
+                "due = created + target hours");
+        var line = com.sit.tracker.service.TicketSla.line(crit);
+        expect(line.startsWith("Due in") || line.startsWith("Overdue")
+                || line.equals("Resolved"), "SLA line renders");
     }
 
     private void check(String name, TestBody body) {
