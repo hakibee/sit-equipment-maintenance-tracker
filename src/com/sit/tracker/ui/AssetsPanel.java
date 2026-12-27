@@ -40,7 +40,8 @@ public class AssetsPanel extends JPanel implements Refreshable {
     private final Session session;
 
     private final DefaultTableModel model = new DefaultTableModel(
-            new Object[] {"ID", "Serial number", "Name", "Category", "Room", "Status", "Purchased"}, 0) {
+            new Object[] {"ID", "Serial number", "Name", "Category", "Room", "Status",
+                    "Purchased", "Warranty"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
             return false;
@@ -108,9 +109,31 @@ public class AssetsPanel extends JPanel implements Refreshable {
 
         Theme.styleTable(table);
         table.setAutoCreateRowSorter(true);
-        Theme.columnWidths(table, 95, 150, 220, 120, 85, 175, 115);
+        Theme.columnWidths(table, 90, 145, 210, 115, 80, 165, 110, 110);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         Theme.setRenderer(table, Theme.pillRenderer());
+        table.getColumnModel().getColumn(7).setCellRenderer(
+                new javax.swing.table.DefaultTableCellRenderer() {
+                    @Override
+                    public java.awt.Component getTableCellRendererComponent(
+                            javax.swing.JTable t, Object value, boolean sel, boolean foc,
+                            int row, int col) {
+                        java.awt.Component c = super.getTableCellRendererComponent(
+                                t, value, sel, foc, row, col);
+                        if (value instanceof java.time.LocalDate d && !sel) {
+                            java.time.LocalDate today = java.time.LocalDate.now();
+                            if (d.isBefore(today)) {
+                                c.setBackground(Theme.DANGER_BG);
+                                c.setForeground(Theme.DANGER);
+                            } else if (d.isBefore(today.plusDays(30))) {
+                                c.setBackground(Theme.WARN_BG);
+                                c.setForeground(Theme.WARN);
+                            }
+                            setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                        }
+                        return c;
+                    }
+                });
         add(new JScrollPane(table), BorderLayout.CENTER);
     }
 
@@ -138,7 +161,8 @@ public class AssetsPanel extends JPanel implements Refreshable {
                 model.addRow(new Object[] {
                         a.getId(), a.getSerialNumber(), a.getName(), a.getCategory(),
                         a.getRoomLabel(), a.getStatus().getLabel(),
-                        a.getPurchaseDate() == null ? "—" : a.getPurchaseDate()});
+                        a.getPurchaseDate() == null ? "—" : a.getPurchaseDate(),
+                        a.getWarrantyUntil() == null ? "—" : a.getWarrantyUntil()});
             }
         }
     }
@@ -158,6 +182,8 @@ public class AssetsPanel extends JPanel implements Refreshable {
 
     private void registerAssetDialog() {
         JTextField serial = new JTextField();
+        JTextField warranty = new JTextField();
+        JTextField location = new JTextField();
         JTextField name = new JTextField();
         JTextField category = new JTextField();
         JTextField building = new JTextField();
@@ -178,6 +204,15 @@ public class AssetsPanel extends JPanel implements Refreshable {
                 }
                 Asset asset = ctx.assets().registerAsset(session, serial.getText(), name.getText(),
                         category.getText(), building.getText(), room.getText(), date);
+                if (!warranty.getText().isBlank()) {
+                    try {
+                        asset.setWarrantyUntil(LocalDate.parse(warranty.getText().trim()));
+                    } catch (DateTimeParseException e) {
+                        throw new IllegalArgumentException(
+                                "Invalid warranty date - use yyyy-MM-dd.");
+                    }
+                }
+                asset.setLocationNote(location.getText().trim());
                 JOptionPane.showMessageDialog(this,
                         "Registered " + asset.getId() + " (" + asset.getName() + ").\n"
                                 + "QR payload for the label:\n" + asset.getQrPayload(),
@@ -191,6 +226,8 @@ public class AssetsPanel extends JPanel implements Refreshable {
         dialog.addField("Building * (A, B, …)", building);
         dialog.addField("Room number *", room);
         dialog.addField("Purchase date (yyyy-MM-dd)", purchased);
+        dialog.addField("Warranty until (yyyy-MM-dd)", warranty);
+        dialog.addField("Location note", location);
         dialog.showDialog();
     }
 
@@ -262,6 +299,11 @@ public class AssetsPanel extends JPanel implements Refreshable {
         body.add(fieldLine("Status", asset.getStatus().getLabel()), c); c.gridy++;
         body.add(fieldLine("Purchased", asset.getPurchaseDate() == null
                 ? "unknown" : asset.getPurchaseDate().toString()), c); c.gridy++;
+        body.add(fieldLine("Warranty until", asset.getWarrantyUntil() == null
+                ? "unknown" : asset.getWarrantyUntil().toString()), c); c.gridy++;
+        body.add(fieldLine("Location note", asset.getLocationNote() == null
+                || asset.getLocationNote().isBlank() ? "—" : asset.getLocationNote()),
+                c); c.gridy++;
         body.add(qr, c);
 
         JOptionPane.showMessageDialog(this, body, "Asset details",

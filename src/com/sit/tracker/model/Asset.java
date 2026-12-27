@@ -71,6 +71,26 @@ public class Asset implements Identifiable<String> {
         return purchaseDate;
     }
 
+    private LocalDate warrantyUntil; // optional; may stay null
+
+    public LocalDate getWarrantyUntil() {
+        return warrantyUntil;
+    }
+
+    public void setWarrantyUntil(LocalDate warrantyUntil) {
+        this.warrantyUntil = warrantyUntil;
+    }
+
+    private String locationNote; // optional free text
+
+    public String getLocationNote() {
+        return locationNote;
+    }
+
+    public void setLocationNote(String locationNote) {
+        this.locationNote = locationNote;
+    }
+
     /** Compact location label, e.g. "A-204" (Building A, Room 204). */
     public String getRoomLabel() {
         return building + "-" + roomNumber;
