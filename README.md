@@ -33,8 +33,9 @@ java -cp out com.sit.tracker.Main
 ```
 
 A desktop window opens with the login screen. Run the built-in verification
-suite (27 checks covering RBAC, the ticket lifecycle, assignment rules, MTTR
-and the audit trail — headless, console output) with:
+suite (29 checks covering RBAC, the ticket lifecycle, assignment rules, MTTR,
+response SLA, anchored rescheduling and the audit trail — headless, console
+output) with:
 
 ```bash
 java -cp out com.sit.tracker.Main --selftest

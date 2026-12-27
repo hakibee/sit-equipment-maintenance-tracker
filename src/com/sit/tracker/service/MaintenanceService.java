@@ -81,7 +81,16 @@ public class MaintenanceService {
                 session.currentUser().getId(), date, type, description.trim(), durationHours);
         store.maintenanceRecords().save(record);
 
-        activePlanFor(asset.getId()).ifPresent(plan -> plan.markServiced(date));
+        activePlanFor(asset.getId()).ifPresent(plan -> {
+            // anchored cadence: serviced on/before the planned due date keeps
+            // the original rhythm; late services reschedule from the actual date
+            LocalDate prevDue = plan.getNextDueDate();
+            if (!date.isAfter(prevDue)) {
+                plan.markServiced(prevDue);
+            } else {
+                plan.markServiced(date);
+            }
+        });
 
         audit.log(session, "MAINTENANCE_RECORDED", "RECORD", record.getId(),
                 type.getLabel() + " on " + asset.getId() + " (" + asset.getName() + "), "

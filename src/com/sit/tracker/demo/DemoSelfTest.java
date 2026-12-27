@@ -52,6 +52,7 @@ public class DemoSelfTest {
         check("Auth: wrong password denied, correct password logs in", this::testLogin);
         check("Audit: status changes are recorded in the audit trail", this::testAuditTrail);
         check("SLA: response due = created + urgency target", this::testTicketSla);
+        check("Maintenance: anchored reschedule keeps cadence", this::testAnchoredReschedule);
 
         System.out.printf("%nResult: %d passed, %d failed%n", passed, failed);
         return failed == 0;
@@ -215,6 +216,22 @@ public class DemoSelfTest {
         var line = com.sit.tracker.service.TicketSla.line(crit);
         expect(line.startsWith("Due in") || line.startsWith("Overdue")
                 || line.equals("Resolved"), "SLA line renders");
+    }
+
+    private void testAnchoredReschedule() throws Exception {
+        var admin = adminSession();
+        var assets = ctx.assets().findAll(admin);
+        var asset = assets.stream()
+                .filter(a -> ctx.maintenance().activePlanFor(a.getId()).isEmpty())
+                .findFirst().orElseThrow();
+        var nextDue = java.time.LocalDate.now().plusDays(10);
+        var plan = ctx.maintenance().createPlan(admin, asset.getId(),
+                "Anchor cadence test", 30, nextDue);
+        ctx.maintenance().recordService(admin, asset.getId(), java.time.LocalDate.now(),
+                com.sit.tracker.model.MaintenanceType.PLANNED_SERVICE,
+                "Anchor cadence test", 1.0);
+        expect(plan.getNextDueDate().equals(nextDue.plusDays(30)),
+                "next due = previous due + interval (anchored)");
     }
 
     private void check(String name, TestBody body) {
