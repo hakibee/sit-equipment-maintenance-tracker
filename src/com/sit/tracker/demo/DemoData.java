@@ -32,6 +32,7 @@ public final class DemoData {
     public static void seed(DataStore store) {
         seedUsers(store);
         seedAssets(store);
+        seedAssetExtras(store);
         seedTickets(store);
         seedPlans(store);
         seedMaintenanceHistory(store);
@@ -90,6 +91,24 @@ public final class DemoData {
         Asset asset = new Asset(store.nextId("AST"), serial, name, category, building, room,
                 status, purchased);
         store.assets().save(asset);
+    }
+
+    /** Warranty end dates + location notes for a few notable assets. */
+    private static void seedAssetExtras(DataStore store) {
+        setExtra(store, "AST-003", java.time.LocalDate.of(2027, 6, 30),
+                "Bench 2, near the window");
+        setExtra(store, "AST-007", java.time.LocalDate.of(2026, 12, 31),
+                "Cabinet C-2, top shelf");
+        setExtra(store, "AST-012", java.time.LocalDate.of(2024, 4, 4),
+                "Retired unit, storage room D");
+    }
+
+    private static void setExtra(DataStore store, String assetId,
+                                 java.time.LocalDate warranty, String note) {
+        store.assets().findById(assetId).ifPresent(a -> {
+            a.setWarrantyUntil(warranty);
+            a.setLocationNote(note);
+        });
     }
 
     // ------------------------------------------------------------------ tickets
