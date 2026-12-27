@@ -37,6 +37,7 @@ public class LoginDialog extends JDialog {
         this.ctx = ctx;
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setResizable(false);
+        Theme.escCloses(this);
         build();
         pack();
     }

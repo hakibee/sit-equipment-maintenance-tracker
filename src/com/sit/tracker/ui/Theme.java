@@ -402,6 +402,20 @@ public final class Theme {
         });
     }
 
+    /** Disposes a dialog when the user presses Escape. */
+    public static void escCloses(javax.swing.JDialog dialog) {
+        javax.swing.JRootPane rp = dialog.getRootPane();
+        rp.getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(javax.swing.KeyStroke.getKeyStroke(
+                        java.awt.event.KeyEvent.VK_ESCAPE, 0), "esc-close");
+        rp.getActionMap().put("esc-close", new javax.swing.AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                dialog.dispose();
+            }
+        });
+    }
+
     /** Convenience wrapper for building panels in one expression. */
     public static JPanel panel(Consumer<JPanel> builder) {
         JPanel p = new JPanel();

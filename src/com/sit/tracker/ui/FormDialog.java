@@ -34,6 +34,7 @@ public abstract class FormDialog extends JDialog {
     protected FormDialog(Window owner, String title) {
         super(owner, title, Dialog.ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        Theme.escCloses(this);
         setLayout(new BorderLayout());
 
         fields.setBackground(Theme.CARD);

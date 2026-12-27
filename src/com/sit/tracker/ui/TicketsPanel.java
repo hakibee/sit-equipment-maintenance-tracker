@@ -249,6 +249,7 @@ public class TicketsPanel extends JPanel implements Refreshable {
                     Dialog.ModalityType.APPLICATION_MODAL);
             this.ticket = ticket;
             setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+            Theme.escCloses(this);
             setLayout(new BorderLayout());
 
             JPanel sheet = new JPanel(new BorderLayout(20, 0));
