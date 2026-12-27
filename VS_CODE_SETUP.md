@@ -60,8 +60,10 @@ Pick any of these three ways:
 ### Option B — Integrated terminal (build script)
 
 - Open a terminal in VS Code: **Terminal → New Terminal** (`Ctrl+~`).
-- Linux/macOS: `./run.sh`   |   Windows: `run.bat`
-- The script compiles everything into `out/` and starts the app.
+- Build (Linux/macOS): `javac -d out $(find src -name '*.java')`
+  Windows: `dir /s /b src\*.java > sources.txt && javac -d out @sources.txt`
+- Run: `java -cp out com.sit.tracker.Main`
+- This compiles everything into `out/` and starts the app.
 
 ### Option C — Manual compile and run
 
@@ -95,7 +97,6 @@ different roles to see the navigation rail change (RBAC).
 | "Java: Ready" never appears, or `mainClass not found` when pressing F5 | Run the command **Java: Clean Java Language Server Workspace** (Ctrl+Shift+P) and allow the reload. |
 | F5 says `javac` not available / "requires JDK" | You installed only a JRE. Install a full JDK (see step 1a), then run **Java: Configure Java Runtime** to point VS Code at it. |
 | F5 runs but no window appears | The app is a Swing **desktop** UI; check the taskbar for the window. On a headless machine (SSH without X / WSLg) no window can open — use `--selftest` there. |
-| `run.sh` prints "Permission denied" | Run `chmod +x run.sh` once, or use `bash run.sh`. |
 | Multiple JDKs installed | Pick the right one with the command **Java: Configure Java Runtime**. |
 
 ---
@@ -109,5 +110,4 @@ different roles to see the navigation rail change (RBAC).
 - `src/com/sit/tracker/ui/MainFrame.java` — the desktop window's navigation rail
 - `src/com/sit/tracker/ui/Theme.java` — palette, fonts and component styles
 - `src/com/sit/tracker/demo/DemoData.java` — seeded demo dataset
-- `run.sh` / `run.bat` — build+run scripts
 - `README.md` — full feature list, RBAC table and architecture notes

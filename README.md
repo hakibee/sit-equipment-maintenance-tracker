@@ -18,17 +18,15 @@ startup.
 Requirements: a JDK, version 17 or newer (records are used).
 
 ```bash
-# Linux / macOS
-./run.sh
-
-# Windows
-run.bat
+javac -d out $(find src -name '*.java')
+java -cp out com.sit.tracker.Main
 ```
 
-or manually:
+On Windows:
 
-```bash
-javac -d out $(find src -name '*.java')      # Windows: javac -d out @sources.txt
+```bat
+dir /s /b src\*.java > sources.txt
+javac -d out @sources.txt
 java -cp out com.sit.tracker.Main
 ```
 
