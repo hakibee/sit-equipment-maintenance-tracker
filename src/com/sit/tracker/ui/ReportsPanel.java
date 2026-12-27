@@ -73,10 +73,16 @@ public class ReportsPanel extends JPanel implements Refreshable {
         mttrText.add(mttrValue);
         mttrText.add(mttrDetail);
         mttrCard.add(mttrText, BorderLayout.WEST);
+        // stack the chip rows so every card keeps its full width
+        JPanel bands = new JPanel();
+        bands.setLayout(new javax.swing.BoxLayout(bands, javax.swing.BoxLayout.Y_AXIS));
+        bands.setOpaque(false);
         urgencyRow.setOpaque(false);
-        mttrCard.add(urgencyRow, BorderLayout.CENTER);
         techRow.setOpaque(false);
-        mttrCard.add(techRow, BorderLayout.EAST);
+        bands.add(urgencyRow);
+        bands.add(javax.swing.Box.createVerticalStrut(8));
+        bands.add(techRow);
+        mttrCard.add(bands, BorderLayout.CENTER);
 
         JPanel top = new JPanel(new BorderLayout(0, 12));
         top.setOpaque(false);

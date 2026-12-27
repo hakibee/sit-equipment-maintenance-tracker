@@ -216,7 +216,7 @@ public class MainFrame extends JFrame {
         final int index = nav.size();
         button.addActionListener(e -> showSection(index));
         navPanel.add(button);
-        navPanel.add(Box.createVerticalStrut(4));
+        navPanel.add(Box.createVerticalStrut(6));
         nav.add(new NavEntry(title, panel, button));
     }
 

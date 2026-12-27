@@ -230,6 +230,7 @@ public final class Theme {
         l.setForeground(TEXT_MUTED);
         l.setAlignmentX(0f);
         p.add(v);
+        p.add(javax.swing.Box.createVerticalStrut(2));
         p.add(l);
         p.setToolTipText(label + ": " + value);
         return p;
