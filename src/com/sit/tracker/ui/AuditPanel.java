@@ -31,6 +31,8 @@ public class AuditPanel extends JPanel implements Refreshable {
         }
     };
     private final JTable table = new JTable(model);
+    private final javax.swing.JComboBox<String> actionFilter = new javax.swing.JComboBox<>();
+    private boolean syncingFilter;
 
     public AuditPanel(AppContext ctx, Session session) {
         this.ctx = ctx;
@@ -39,9 +41,23 @@ public class AuditPanel extends JPanel implements Refreshable {
         setBackground(Theme.BG);
         setBorder(BorderFactory.createEmptyBorder(22, 26, 22, 26));
 
-        add(Theme.header("Audit log",
-                "Who did what, to which entity, and when — the institute-wide trail."),
-                BorderLayout.NORTH);
+        JPanel north = new JPanel();
+        north.setLayout(new javax.swing.BoxLayout(north, javax.swing.BoxLayout.Y_AXIS));
+        north.setOpaque(false);
+        north.add(Theme.header("Audit log",
+                "Who did what, to which entity, and when — the institute-wide trail."));
+
+        JPanel filterBar = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
+        filterBar.setOpaque(false);
+        filterBar.add(new javax.swing.JLabel("Action:"));
+        actionFilter.addActionListener(e -> {
+            if (!syncingFilter) {
+                refresh();
+            }
+        });
+        filterBar.add(actionFilter);
+        north.add(filterBar);
+        add(north, BorderLayout.NORTH);
 
         Theme.styleTable(table);
         Theme.columnWidths(table, 85, 150, 90, 185, 165, 150, 180);
@@ -53,7 +69,24 @@ public class AuditPanel extends JPanel implements Refreshable {
     public void refresh() {
         model.setRowCount(0);
         List<AuditLog> entries = ctx.audit().recentEntries(200);
+
+        syncingFilter = true;
+        java.util.Set<String> actions = new java.util.TreeSet<>();
+        entries.forEach(e -> actions.add(e.getAction()));
+        String prev = (String) actionFilter.getSelectedItem();
+        actionFilter.removeAllItems();
+        actionFilter.addItem("All actions");
+        actions.forEach(actionFilter::addItem);
+        actionFilter.setSelectedItem(prev != null
+                && (prev.equals("All actions") || actions.contains(prev))
+                ? prev : "All actions");
+        syncingFilter = false;
+
+        String sel = (String) actionFilter.getSelectedItem();
         for (AuditLog e : entries) {
+            if (!sel.equals("All actions") && !e.getAction().equals(sel)) {
+                continue;
+            }
             model.addRow(new Object[] {
                     e.getId(), e.getTimestamp().format(TS), e.getActorId(), e.getActorRole(),
                     e.getAction(), e.getEntityType() + " " + e.getEntityId(), e.getDetails()});

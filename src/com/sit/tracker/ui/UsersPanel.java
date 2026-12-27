@@ -36,6 +36,9 @@ public class UsersPanel extends JPanel implements Refreshable {
         }
     };
     private final JTable table = new JTable(model);
+    private final javax.swing.JComboBox<String> roleFilter = new javax.swing.JComboBox<>(
+            new String[] {"All roles", "Facility Administrator", "Technician",
+                    "General User"});
 
     public UsersPanel(AppContext ctx, Session session) {
         this.ctx = ctx;
@@ -55,6 +58,10 @@ public class UsersPanel extends JPanel implements Refreshable {
         javax.swing.JButton changeRole = Theme.subtleButton("Change role");
         changeRole.addActionListener(e -> changeRoleDialog());
         toolbar.add(changeRole);
+        toolbar.add(javax.swing.Box.createHorizontalStrut(12));
+        toolbar.add(new JLabel("Role:"));
+        roleFilter.addActionListener(e -> refresh());
+        toolbar.add(roleFilter);
         add(toolbar, BorderLayout.NORTH);
 
         Theme.styleTable(table);
@@ -67,9 +74,14 @@ public class UsersPanel extends JPanel implements Refreshable {
     @Override
     public void refresh() {
         model.setRowCount(0);
+        String sel = (String) roleFilter.getSelectedItem();
         try {
             List<User> users = ctx.auth().listUsers(session);
             for (User u : users) {
+                if (sel != null && !sel.equals("All roles")
+                        && !sel.equals(u.getRole().getLabel())) {
+                    continue;
+                }
                 model.addRow(new Object[] {u.getId(), u.getFullName(), u.getUsername(),
                         u.getRole().getLabel()});
             }

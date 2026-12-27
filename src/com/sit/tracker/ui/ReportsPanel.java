@@ -96,6 +96,22 @@ public class ReportsPanel extends JPanel implements Refreshable {
         Theme.styleTable(overdueTable);
         Theme.columnWidths(overdueTable, 90, 95, 310, 120, 135);
         Theme.setRenderer(overdueTable, Theme.pillRenderer());
+        overdueTable.getColumnModel().getColumn(4).setCellRenderer(
+                new javax.swing.table.DefaultTableCellRenderer() {
+                    @Override
+                    public java.awt.Component getTableCellRendererComponent(
+                            javax.swing.JTable t, Object value, boolean sel, boolean foc,
+                            int row, int col) {
+                        java.awt.Component c = super.getTableCellRendererComponent(
+                                t, value, sel, foc, row, col);
+                        int late = ((Number) value).intValue();
+                        c.setBackground(sel ? t.getSelectionBackground()
+                                : (late > 10 ? Theme.DANGER_BG : Theme.WARN_BG));
+                        c.setForeground(late > 10 ? Theme.DANGER : Theme.WARN);
+                        setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                        return c;
+                    }
+                });
         JScrollPane scroll = new JScrollPane(overdueTable);
         scroll.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createTitledBorder("Overdue maintenance plans"),
@@ -172,7 +188,7 @@ public class ReportsPanel extends JPanel implements Refreshable {
             long days = today.toEpochDay() - p.getNextDueDate().toEpochDay();
             overdueModel.addRow(new Object[] {
                     p.getId(), p.getAssetId(), p.getTaskDescription(),
-                    p.getNextDueDate().toString(), "Overdue " + days + "d"});
+                    p.getNextDueDate().toString(), days});
         }
     }
 
